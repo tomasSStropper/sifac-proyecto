@@ -25,8 +25,7 @@ public enum TipoDocumento {
     NOTA_CREDITO("Nota de crédito (devolución de contado)") {
         @Override
         Documento crear(int numero, Cliente cliente) {
-            return new NotaCredito(numero, cliente, ServicioFacturacion.IMPUESTO,
-                    ServicioFacturacion.DESCUENTO_NOTA);
+            return new NotaCredito(numero, cliente, ServicioFacturacion.IMPUESTO);
         }
     },
     PROFORMA("Proforma (vigencia " + ServicioFacturacion.DIAS_VIGENCIA_PROFORMA + " días)") {

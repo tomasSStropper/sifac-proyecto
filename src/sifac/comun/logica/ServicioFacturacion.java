@@ -18,7 +18,6 @@ public class ServicioFacturacion {
     public static final double IMPUESTO = 13;
     public static final double DESCUENTO_CONTADO = 5;
     public static final double RECARGO_CREDITO = 2;
-    public static final double DESCUENTO_NOTA = 5;
     public static final int DIAS_VIGENCIA_PROFORMA = 15;
 
     private final RepositorioClientes clientes;

@@ -29,10 +29,10 @@ class DocumentosTest {
     }
 
     @Test
-    void notaCreditoDevuelveElMontoEnNegativo() {
-        Documento nota = conDiezTubos(new NotaCredito(3, cliente, 13, 5));
+    void notaCreditoDevuelveSubtotalMasImpuestoEnNegativoSinDescuento() {
+        Documento nota = conDiezTubos(new NotaCredito(3, cliente, 13));
 
-        assertEquals(-10735.00, nota.calcularTotal(), 0.01);
+        assertEquals(-11300.00, nota.calcularTotal(), 0.01);
     }
 
     @Test

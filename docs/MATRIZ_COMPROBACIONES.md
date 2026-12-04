@@ -7,7 +7,7 @@ Cada requisito, dónde está implementado y cómo se comprueba. Resultado obteni
 
 | # | Requisito | Implementación | Comprobación | Resultado |
 |---|---|---|---|---|
-| 1 | Emitir los cuatro tipos con su cálculo | `FacturaContado`, `FacturaCredito`, `NotaCredito`, `Proforma` · `calcularTotal()`; `TipoDocumento.crear()` | `DocumentosTest`: 10.735 / 11.526 / −10.735 / 11.300; `ServicioFacturacionTest.emiteLosCuatroTiposDeDocumento` | ✔ |
+| 1 | Emitir los cuatro tipos con su cálculo | `FacturaContado`, `FacturaCredito`, `NotaCredito`, `Proforma` · `calcularTotal()`; `TipoDocumento.crear()` | `DocumentosTest`: 10.735 / 11.526 / −11.300 / 11.300; `ServicioFacturacionTest.emiteLosCuatroTiposDeDocumento` | ✔ |
 | 2 | Agregar líneas: cantidad > 0 y producto existente | `ServicioFacturacion.agregarProducto()`, `LineaDetalle` | `cantidadCeroSeRechaza`, `productoInexistenteSeRechaza`, `lineaConCantidadCeroSeRechaza` | ✔ |
 | 3 | Consultar cliente por cédula contra la capa de datos | `RepositorioClientes` → `RepositorioClientesPadron` / `RepositorioClientesMemoria` | `RepositoriosTest.consultaClientePorCedulaEnElPadron`, `cedulaInexistenteDevuelveNull`, `clienteNoRegistradoSeRechaza` | ✔ |
 | 4 | Descontar inventario y rechazar si no alcanza | `Producto.descontar()` (synchronized), `ExistenciasInsuficientesException` | `agregarLineaDescuentaInventario`, `existenciasInsuficientesSeRechazanSinTocarElInventario`, `elInventarioNoSeVuelveNegativo` | ✔ |

@@ -40,7 +40,7 @@ public class Principal {
 
         ColaEnvio cola = new ColaEnvio();
         ServicioFacturacion servicio = new ServicioFacturacion(
-                crearRepositorioClientes(rutaPadron, rutaDistelec),
+                new sifac.comun.datos.RepositorioClientesSocket("localhost", 5051),
                 new RepositorioProductosMemoria(),
                 new RepositorioDocumentosMemoria(),
                 cola);

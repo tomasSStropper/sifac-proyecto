@@ -190,7 +190,7 @@ class ServicioFacturacionTest {
         ResumenCierre cierre = servicio.cierreDeCaja(LocalDate.now());
 
         assertEquals(4, cierre.getCantidadDocumentos());
-        assertEquals(10735 + 11526 - 10735, cierre.getTotal(), 0.01);
+        assertEquals(10735 + 11526 - 11300, cierre.getTotal(), 0.01);
     }
 
     @Test

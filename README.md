@@ -43,7 +43,7 @@ servidor de padrón, servidor central y después las cajas.
 ## Qué debería pasar
 
 - Factura de contado con 10 tubos: 10735.00 (5 % de descuento y 13 % de impuesto).
-- La misma de crédito: 11526.00. Nota de crédito: -10735.00. Proforma: 11300.00.
+- La misma de crédito: 11526.00. Nota de crédito: -11300.00 (subtotal más impuesto, sin descuento). Proforma: 11300.00.
 - Pedir 3 martillos: lo rechaza porque solo hay 2.
 - Al emitir, el documento pasa a "Emitido" y unos 3 segundos después a "Procesado". En el historial
   se ve que ese último cambio lo hizo el hilo `procesador-envios` y no el `main`.
