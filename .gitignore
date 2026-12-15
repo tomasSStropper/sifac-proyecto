@@ -7,3 +7,5 @@ PADRON_COMPLETO.txt
 target/
 nb-configuration.xml
 *.db
+bccr.properties
+tipo_cambio_cache.txt
