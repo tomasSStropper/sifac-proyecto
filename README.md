@@ -38,10 +38,10 @@ Los tres componentes se levantan en este orden, cada uno en su propia terminal (
    El segundo argumento opcional es la dirección del Central si está en otra máquina
    (`-Dexec.args="caja-2 192.168.0.20"`).
 
-Si el Padrón no está levantado, la caja avisa al consultar la cédula. Si el Central no está, la caja
+Si el Padrón no está levantado, la caja avisa y se puede registrar al cliente a mano (opción 1). Si el Central no está, la caja
 sigue facturando, reintenta el envío tres veces y deja el documento como pendiente.
 
-Pruebas: `mvn test` (75 pruebas). La demo de la condición de carrera sigue en
+Pruebas: `mvn test` (77 pruebas). La demo de la condición de carrera sigue en
 `src/demos/DemoCarreraInventario.java`.
 
 ## Datos

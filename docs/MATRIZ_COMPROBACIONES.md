@@ -1,7 +1,7 @@
 # Matriz de comprobaciones · Entregas 1 y 2
 
 Cada requisito, dónde está implementado y cómo se comprueba. Resultado obtenido con `mvn test`
-(75 pruebas, 0 fallos) y con las ejecuciones descritas en el README.
+(77 pruebas, 0 fallos) y con las ejecuciones descritas en el README.
 
 ## Requisitos funcionales
 
@@ -24,7 +24,7 @@ Cada requisito, dónde está implementado y cómo se comprueba. Resultado obteni
 | Clase abstracta y polimorfismo sin condicionales por tipo | `Documento` abstracta; `calcularTotal`, `montoParaCaja`, `signoInventario`, `getTipo`; `TipoDocumento` | Ningún `switch`, `instanceof` ni `getClass()` por tipo en `comun` ni `caja` | ✔ |
 | Capas y regla de dependencia | `entidades`, `estructuras`, `datos`, `logica`, `caja.ui` | `entidades` no importa capas superiores; la lógica usa solo interfaces de datos | ✔ |
 | Repositorios como interfaces | `RepositorioClientes`, `RepositorioProductos`, `RepositorioDocumentos` | Implementaciones en memoria y contra archivo (padrón) | ✔ |
-| JUnit con casos de rechazo | 11 clases de prueba, 75 casos | `mvn test` | ✔ 75/75 |
+| JUnit con casos de rechazo | 11 clases de prueba, 77 casos | `mvn test` | ✔ 77/77 |
 | Lista enlazada propia para el historial | `ListaEnlazada<RegistroEstado>` | `EstructurasTest.listaEliminaCabezaYUltimoSinPerderLaCadena` | ✔ |
 | Pila propia para deshacer | `Pila<LineaDetalle>` | `pilaDevuelveEnOrdenInverso`, `pilaVaciaDevuelveNull` | ✔ |
 | Cola propia de pendientes de envío | `Cola<Documento>` dentro de `ColaEnvio` | `colaRespetaElOrdenDeLlegada`, `colaFuncionaDespuesDeVaciarse` | ✔ |

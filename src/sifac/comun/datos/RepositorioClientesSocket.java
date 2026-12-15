@@ -33,10 +33,14 @@ public class RepositorioClientesSocket implements RepositorioClientes {
 
     @Override
     public void guardar(Cliente cliente) {
-        if (cliente != null && consultarPadron(normalizar(cliente.getCedula())) != null) {
+        if (cliente == null) {
+            throw new IllegalArgumentException("El cliente es obligatorio.");
+        }
+        String cedula = normalizar(cliente.getCedula());
+        if (existeEnPadron(cedula)) {
             throw new IllegalArgumentException("La cédula ya existe en el padrón; consúltela en lugar de registrarla.");
         }
-        registrados.guardar(cliente);
+        registrados.guardar(new Cliente(cedula, cliente.getNombre()));
     }
 
     @Override
@@ -61,6 +65,15 @@ public class RepositorioClientesSocket implements RepositorioClientes {
         return registrados.listar();
     }
 
+    private boolean existeEnPadron(String cedula) {
+        try {
+            return consultarPadron(cedula) != null;
+        } catch (IllegalStateException e) {
+            System.out.println("Aviso: el Servidor de Padrón no responde; el cliente queda registrado solo en esta caja.");
+            return false;
+        }
+    }
+
     private Cliente consultarPadron(String cedula) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, puerto), esperaMs);
@@ -74,10 +87,10 @@ public class RepositorioClientesSocket implements RepositorioClientes {
             }
         } catch (SocketTimeoutException e) {
             throw new IllegalStateException("El Servidor de Padrón no respondió en " + esperaMs
-                    + " ms. Verifique que esté levantado e intente de nuevo.");
+                    + " ms. Verifique que esté levantado o registre al cliente a mano.");
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo conectar con el Servidor de Padrón en " + host + ":"
-                    + puerto + ". Verifique que esté levantado.");
+                    + puerto + ". Verifique que esté levantado o registre al cliente a mano.");
         }
     }
 

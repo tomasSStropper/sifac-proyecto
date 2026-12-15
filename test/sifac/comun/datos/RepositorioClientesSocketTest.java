@@ -88,4 +88,29 @@ class RepositorioClientesSocketTest {
                 () -> clientes.buscar("104560789"));
         assertTrue(aviso.getMessage().contains("No se pudo conectar"));
     }
+
+    @Test
+    void conElPadronApagadoSePuedeRegistrarUnClienteYSeguirFacturando() throws IOException {
+        int puertoLibre;
+        try (ServerSocket temporal = new ServerSocket(0)) {
+            puertoLibre = temporal.getLocalPort();
+        }
+        RepositorioClientes clientes = new RepositorioClientesSocket("localhost", puertoLibre, 300);
+
+        clientes.guardar(new Cliente("1-0456-0789", "Cliente de prueba"));
+
+        assertEquals("Cliente de prueba", clientes.buscar("104560789").getNombre());
+        assertThrows(IllegalArgumentException.class,
+                () -> clientes.guardar(new Cliente("104560789", "Repetido")));
+    }
+
+    @Test
+    void conElPadronLevantadoNoSeRegistraUnaCedulaQueYaExiste() throws IOException {
+        try (ServerSocket servidor = padronFalso("OK|104560789|PERSONA DE PRUEBA|SAN JOSE|junta 1")) {
+            RepositorioClientes clientes = new RepositorioClientesSocket("localhost", servidor.getLocalPort());
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> clientes.guardar(new Cliente("104560789", "Otro nombre")));
+        }
+    }
 }
