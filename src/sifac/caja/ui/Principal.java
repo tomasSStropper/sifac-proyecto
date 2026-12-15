@@ -1,13 +1,17 @@
 package sifac.caja.ui;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Scanner;
-import sifac.comun.datos.RepositorioClientes;
-import sifac.comun.datos.RepositorioClientesMemoria;
-import sifac.comun.datos.RepositorioClientesPadron;
+import sifac.comun.datos.CanalEnvioSocket;
+import sifac.comun.datos.ProveedorTipoCambioBCCR;
+import sifac.comun.datos.RepositorioClientesSocket;
 import sifac.comun.datos.RepositorioDocumentosMemoria;
 import sifac.comun.datos.RepositorioProductosMemoria;
 import sifac.comun.entidades.Cliente;
@@ -19,65 +23,88 @@ import sifac.comun.logica.ColaEnvio;
 import sifac.comun.logica.ProcesadorEnvios;
 import sifac.comun.logica.ResumenCierre;
 import sifac.comun.logica.ServicioFacturacion;
+import sifac.comun.logica.ServicioTipoCambio;
+import sifac.comun.logica.TipoCambio;
 import sifac.comun.logica.TipoDocumento;
-import sifac.padron.datos.RepositorioPadron;
 
 public class Principal {
-    private static final String PADRON = "PADRON_SINTETICO.txt";
-    private static final String DISTELEC = "Distelec.txt";
-    private static final long DEMORA_ENVIO_MS = 3000;
+    private static final String HOST_PADRON = "localhost";
+    private static final int PUERTO_PADRON = 5051;
+    private static final String HOST_CENTRAL = "localhost";
+    private static final int PUERTO_CENTRAL = 5060;
+    private static final String CONFIGURACION_BCCR = "bccr.properties";
+    private static final String CACHE_TIPO_CAMBIO = "tipo_cambio_cache.txt";
+    private static final Duration ESPERA_BCCR = Duration.ofSeconds(8);
 
     private final Scanner entrada = new Scanner(System.in);
     private final ServicioFacturacion servicio;
+    private final ServicioTipoCambio tipoCambio;
+    private final String caja;
 
-    public Principal(ServicioFacturacion servicio) {
+    public Principal(ServicioFacturacion servicio, ServicioTipoCambio tipoCambio, String caja) {
         this.servicio = servicio;
+        this.tipoCambio = tipoCambio;
+        this.caja = caja;
     }
 
     public static void main(String[] args) throws InterruptedException {
-        String rutaPadron = args.length > 0 ? args[0] : PADRON;
-        String rutaDistelec = args.length > 1 ? args[1] : DISTELEC;
+        String caja = args.length > 0 ? args[0] : "caja-1";
+        String hostCentral = args.length > 1 ? args[1] : HOST_CENTRAL;
 
         ColaEnvio cola = new ColaEnvio();
         ServicioFacturacion servicio = new ServicioFacturacion(
-                new sifac.comun.datos.RepositorioClientesSocket("localhost", 5051),
+                new RepositorioClientesSocket(HOST_PADRON, PUERTO_PADRON),
                 new RepositorioProductosMemoria(),
                 new RepositorioDocumentosMemoria(),
                 cola);
+        ServicioTipoCambio tipoCambio = new ServicioTipoCambio(crearProveedorBCCR(),
+                ServicioTipoCambio.VIGENCIA_PREDETERMINADA, Path.of(CACHE_TIPO_CAMBIO));
 
-        Thread procesador = new Thread(new ProcesadorEnvios(cola, DEMORA_ENVIO_MS), "procesador-envios");
+        ProcesadorEnvios envios = new ProcesadorEnvios(cola,
+                new CanalEnvioSocket(hostCentral, PUERTO_CENTRAL, caja),
+                ProcesadorEnvios.REINTENTOS_PREDETERMINADOS, ProcesadorEnvios.ESPERA_REINTENTO_MS);
+        Thread procesador = new Thread(envios, "procesador-envios");
         procesador.start();
 
-        new Principal(servicio).menu();
+        new Principal(servicio, tipoCambio, caja).menu();
 
         int pendientes = servicio.pendientesDeEnvio();
         if (pendientes > 0) {
-            System.out.println("Procesando " + pendientes + " documento(s) pendiente(s) antes de salir...");
+            System.out.println("Enviando " + pendientes + " documento(s) pendiente(s) al Servidor Central antes de salir...");
         }
         cola.cerrar();
         procesador.join();
+        if (!envios.getSinEnviar().isEmpty()) {
+            System.out.println("No se pudieron enviar al Servidor Central: " + envios.getSinEnviar());
+        }
+        if (!envios.getRechazados().isEmpty()) {
+            System.out.println("Rechazados por el Servidor Central: " + envios.getRechazados());
+        }
         System.out.println("Hasta luego.");
     }
 
-    private static RepositorioClientes crearRepositorioClientes(String rutaPadron, String rutaDistelec) {
-        if (new File(rutaPadron).exists() && new File(rutaDistelec).exists()) {
-            try {
-                RepositorioPadron padron = new RepositorioPadron();
-                padron.cargar(rutaPadron, rutaDistelec);
-                System.out.println("Clientes: padrón " + rutaPadron + " (" + padron.cantidad() + " electores).");
-                return new RepositorioClientesPadron(padron);
+    private static ProveedorTipoCambioBCCR crearProveedorBCCR() {
+        Properties configuracion = new Properties();
+        Path archivo = Path.of(CONFIGURACION_BCCR);
+        if (Files.exists(archivo)) {
+            try (InputStream lector = Files.newInputStream(archivo)) {
+                configuracion.load(lector);
             } catch (IOException e) {
-                System.out.println("No se pudo leer el padrón: " + e.getMessage());
+                System.out.println("No se pudo leer " + CONFIGURACION_BCCR + ": " + e.getMessage());
             }
         }
-        System.out.println("Clientes: registro en memoria (sin padrón).");
-        return new RepositorioClientesMemoria();
+        return new ProveedorTipoCambioBCCR(
+                configuracion.getProperty("url", ProveedorTipoCambioBCCR.URL_PREDETERMINADA),
+                configuracion.getProperty("correo", System.getenv("BCCR_CORREO")),
+                configuracion.getProperty("token", System.getenv("BCCR_TOKEN")),
+                configuracion.getProperty("nombre", "SIFAC"),
+                ESPERA_BCCR);
     }
 
     private void menu() {
         int opcion = -1;
         while (opcion != 0) {
-            System.out.println("\nSIFAC  (pendientes de envío: " + servicio.pendientesDeEnvio() + ")");
+            System.out.println("\nSIFAC " + caja + "  (pendientes de envío: " + servicio.pendientesDeEnvio() + ")");
             System.out.println("1. Registrar cliente");
             System.out.println("2. Consultar cliente por cédula");
             System.out.println("3. Ver clientes");
@@ -86,6 +113,7 @@ public class Principal {
             System.out.println("6. Buscar documento por número");
             System.out.println("7. Cierre de caja del día");
             System.out.println("8. Ver inventario");
+            System.out.println("9. Tipo de cambio del BCCR");
             System.out.println("0. Salir");
             try {
                 opcion = leerNumero("Opción: ");
@@ -113,6 +141,9 @@ public class Principal {
                         break;
                     case 8:
                         verInventario();
+                        break;
+                    case 9:
+                        verTipoCambio();
                         break;
                     case 0:
                         break;
@@ -160,6 +191,7 @@ public class Principal {
         String cedula = leerTexto("Cédula del cliente: ");
         Documento documento = servicio.crearDocumento(tipos[indiceTipo - 1], cedula);
         System.out.println(documento + " para " + documento.getCliente());
+        escogerMoneda(documento);
 
         while (true) {
             List<Producto> productos = servicio.listarProductos();
@@ -169,7 +201,7 @@ public class Principal {
                 if (opcion.equals("E")) {
                     servicio.emitir(documento);
                     mostrarDocumento(documento);
-                    System.out.println("Emitido y encolado para envío.");
+                    System.out.println("Emitido; se envía al Servidor Central en segundo plano.");
                     return;
                 } else if (opcion.equals("C")) {
                     servicio.cancelar(documento);
@@ -197,15 +229,40 @@ public class Principal {
         }
     }
 
+    private void escogerMoneda(Documento documento) {
+        if (!leerTexto("Moneda (1 colones, 2 dólares): ").equals("2")) {
+            return;
+        }
+        try {
+            TipoCambio cambio = tipoCambio.obtener();
+            if (!cambio.getAviso().isEmpty()) {
+                System.out.println("Aviso: " + cambio.getAviso());
+            }
+            documento.facturarEnDolares(cambio.getVenta());
+            System.out.println("Se factura en dólares con " + cambio + ".");
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+            System.out.println("El documento queda en colones.");
+        }
+    }
+
+    private void verTipoCambio() {
+        TipoCambio cambio = tipoCambio.obtener();
+        if (!cambio.getAviso().isEmpty()) {
+            System.out.println("Aviso: " + cambio.getAviso());
+        }
+        System.out.println("Tipo de cambio de venta: " + cambio);
+    }
+
     private void listarPorMonto() {
         List<Documento> documentos = servicio.listarDelDiaPorMonto(true);
         if (documentos.isEmpty()) {
             System.out.println("No hay documentos emitidos.");
         }
         for (Documento documento : documentos) {
-            System.out.printf("N.º %-4d %-20s %-35s CRC %12.2f  %s%n", documento.getNumero(), documento.getTipo(),
-                    documento.getCliente().getNombre(), documento.calcularTotal(),
-                    documento.getEstado().getDescripcion());
+            System.out.printf("N.º %-4d %-20s %-35s CRC %12.2f  %-10s %s%n", documento.getNumero(),
+                    documento.getTipo(), documento.getCliente().getNombre(), documento.calcularTotal(),
+                    documento.getEstado().getDescripcion(), documento.getRespuestaCentral());
         }
     }
 
@@ -217,6 +274,7 @@ public class Principal {
             return;
         }
         mostrarDocumento(documento);
+        System.out.println("Servidor Central: " + documento.getRespuestaCentral());
         System.out.println("Historial de estados:");
         for (RegistroEstado registro : documento.getHistorial()) {
             System.out.println("  " + registro);
@@ -257,6 +315,10 @@ public class Principal {
         }
         System.out.printf("   Subtotal: CRC %.2f   Total: CRC %.2f%n",
                 documento.calcularSubtotal(), documento.calcularTotal());
+        if (documento.esEnDolares()) {
+            System.out.printf("   Total en dólares: USD %.2f (tipo de cambio %.2f)%n",
+                    documento.calcularTotalDolares(), documento.getTipoCambio());
+        }
     }
 
     private void mostrarDocumento(Documento documento) {
