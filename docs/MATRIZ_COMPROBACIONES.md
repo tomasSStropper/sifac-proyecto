@@ -1,7 +1,7 @@
 # Matriz de comprobaciones · Entregas 1 y 2
 
 Cada requisito, dónde está implementado y cómo se comprueba. Resultado obtenido con `mvn test`
-(75 pruebas, 0 fallos) y con las ejecuciones descritas en el README.
+(77 pruebas, 0 fallos) y con las ejecuciones descritas en el README.
 
 ## Requisitos funcionales
 
@@ -24,7 +24,7 @@ Cada requisito, dónde está implementado y cómo se comprueba. Resultado obteni
 | Clase abstracta y polimorfismo sin condicionales por tipo | `Documento` abstracta; `calcularTotal`, `montoParaCaja`, `signoInventario`, `getTipo`; `TipoDocumento` | Ningún `switch`, `instanceof` ni `getClass()` por tipo en `comun` ni `caja` | ✔ |
 | Capas y regla de dependencia | `entidades`, `estructuras`, `datos`, `logica`, `caja.ui` | `entidades` no importa capas superiores; la lógica usa solo interfaces de datos | ✔ |
 | Repositorios como interfaces | `RepositorioClientes`, `RepositorioProductos`, `RepositorioDocumentos` | Implementaciones en memoria y contra archivo (padrón) | ✔ |
-| JUnit con casos de rechazo | 11 clases de prueba, 75 casos | `mvn test` | ✔ 75/75 |
+| JUnit con casos de rechazo | 11 clases de prueba, 77 casos | `mvn test` | ✔ 77/77 |
 | Lista enlazada propia para el historial | `ListaEnlazada<RegistroEstado>` | `EstructurasTest.listaEliminaCabezaYUltimoSinPerderLaCadena` | ✔ |
 | Pila propia para deshacer | `Pila<LineaDetalle>` | `pilaDevuelveEnOrdenInverso`, `pilaVaciaDevuelveNull` | ✔ |
 | Cola propia de pendientes de envío | `Cola<Documento>` dentro de `ColaEnvio` | `colaRespetaElOrdenDeLlegada`, `colaFuncionaDespuesDeVaciarse` | ✔ |
@@ -51,7 +51,7 @@ Se quitó `synchronized` de `Producto.descontar()` y se corrió la prueba 5 vece
 | 16 | Central caído o rechazo: aviso sin perder el documento | 3 reintentos; queda "Emitido" con el motivo | `siElCentralNoEstaElDocumentoQuedaPendienteDespuesDeLosReintentos`, `elCentralRechazaSiNoAlcanzaElInventarioYLaConexionSigueViva` | ✔ |
 | 17 | Reenvío sin duplicar | Clave sesión + número local en `RegistroCentral` | `unReenvioDelMismoDocumentoNoSeCuentaDosVeces`, `siLaCajaReenviaPorqueNoLeLlegoLaConfirmacionElCentralNoDuplica` | ✔ |
 | 18 | Protocolo validado | `MensajeDocumento.codificar/interpretar`; saludo `HOLA` obligatorio | `MensajeDocumentoTest` (3), `unaConexionQueNoSeIdentificaSeCierraSinRegistrarNada` | ✔ |
-| 19 | Tipo de cambio del BCCR para facturar en dólares | `ProveedorTipoCambioBCCR` (indicador 318), `Documento.facturarEnDolares()` | `leeElValorDeLaRespuestaXmlDelBCCR`, `laFacturaEnDolaresConvierteElTotalConElTipoDeCambio` | ✔ |
+| 19 | Tipo de cambio del BCCR para facturar en dólares | `ProveedorTipoCambioBCCR` (indicador 318), `Documento.facturarEnDolares()` | `leeElValorDeLaRespuestaJsonDelBCCR`, `laFacturaEnDolaresConvierteElTotalConElTipoDeCambio` | ✔ |
 | 20 | Caché del último valor y aviso si el BCCR no responde | `ServicioTipoCambio` (30 min en memoria + `tipo_cambio_cache.txt`) | `consultaAlBCCRYDentroDeLaVigenciaUsaElCache`, `siElBCCRNoRespondeUsaElUltimoValorYAvisa`, `siElBCCRNoRespondeYNoHayCacheSeAvisaAlUsuario`, `elCacheSobreviveAUnReinicioDeLaCaja` | ✔ |
 | 21 | Cierre correcto de sockets y flujos | try con recursos, `AutoCloseable`, gancho de cierre | `alCerrarElServidorSeCierranLasConexionesDeLasCajas`; `docs/AUDITORIA_RECURSOS.md` | ✔ |
 
