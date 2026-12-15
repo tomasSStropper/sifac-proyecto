@@ -11,6 +11,9 @@ public abstract class Documento implements Comparable<Documento> {
     private final LocalDateTime fecha;
     private final ListaEnlazada<LineaDetalle> detalles = new ListaEnlazada<>();
     private final ListaEnlazada<RegistroEstado> historial = new ListaEnlazada<>();
+    private double tipoCambio;
+    private int numeroCentral;
+    private String respuestaCentral = "Sin enviar";
 
     public Documento(int numero, Cliente cliente, double impuesto) {
         if (numero <= 0 || cliente == null) {
@@ -88,6 +91,49 @@ public abstract class Documento implements Comparable<Documento> {
 
     public synchronized List<RegistroEstado> getHistorial() {
         return historial.aLista();
+    }
+
+    public synchronized void facturarEnDolares(double tipoCambio) {
+        if (!Double.isFinite(tipoCambio) || tipoCambio <= 0) {
+            throw new IllegalArgumentException("El tipo de cambio debe ser mayor a cero.");
+        }
+        exigirEstado(EstadoDocumento.ABIERTO);
+        this.tipoCambio = tipoCambio;
+    }
+
+    public synchronized boolean esEnDolares() {
+        return tipoCambio > 0;
+    }
+
+    public synchronized double getTipoCambio() {
+        return tipoCambio;
+    }
+
+    public synchronized double calcularTotalDolares() {
+        if (tipoCambio <= 0) {
+            throw new IllegalStateException("El documento " + numero + " se factura en colones.");
+        }
+        return calcularTotal() / tipoCambio;
+    }
+
+    public synchronized void confirmarEnCentral(int numeroCentral) {
+        if (numeroCentral <= 0) {
+            throw new IllegalArgumentException("El consecutivo del Servidor Central debe ser mayor a cero.");
+        }
+        this.numeroCentral = numeroCentral;
+        this.respuestaCentral = "Aceptado con consecutivo " + numeroCentral;
+    }
+
+    public synchronized void anotarRespuestaCentral(String respuesta) {
+        this.respuestaCentral = respuesta == null || respuesta.isBlank() ? "Sin respuesta" : respuesta;
+    }
+
+    public synchronized int getNumeroCentral() {
+        return numeroCentral;
+    }
+
+    public synchronized String getRespuestaCentral() {
+        return respuestaCentral;
     }
 
     public int signoInventario() {
