@@ -95,9 +95,7 @@ public class Principal {
         }
         return new ProveedorTipoCambioBCCR(
                 configuracion.getProperty("url", ProveedorTipoCambioBCCR.URL_PREDETERMINADA),
-                configuracion.getProperty("correo", System.getenv("BCCR_CORREO")),
                 configuracion.getProperty("token", System.getenv("BCCR_TOKEN")),
-                configuracion.getProperty("nombre", "SIFAC"),
                 ESPERA_BCCR);
     }
 

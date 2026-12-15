@@ -51,7 +51,7 @@ Se quitó `synchronized` de `Producto.descontar()` y se corrió la prueba 5 vece
 | 16 | Central caído o rechazo: aviso sin perder el documento | 3 reintentos; queda "Emitido" con el motivo | `siElCentralNoEstaElDocumentoQuedaPendienteDespuesDeLosReintentos`, `elCentralRechazaSiNoAlcanzaElInventarioYLaConexionSigueViva` | ✔ |
 | 17 | Reenvío sin duplicar | Clave sesión + número local en `RegistroCentral` | `unReenvioDelMismoDocumentoNoSeCuentaDosVeces`, `siLaCajaReenviaPorqueNoLeLlegoLaConfirmacionElCentralNoDuplica` | ✔ |
 | 18 | Protocolo validado | `MensajeDocumento.codificar/interpretar`; saludo `HOLA` obligatorio | `MensajeDocumentoTest` (3), `unaConexionQueNoSeIdentificaSeCierraSinRegistrarNada` | ✔ |
-| 19 | Tipo de cambio del BCCR para facturar en dólares | `ProveedorTipoCambioBCCR` (indicador 318), `Documento.facturarEnDolares()` | `leeElValorDeLaRespuestaXmlDelBCCR`, `laFacturaEnDolaresConvierteElTotalConElTipoDeCambio` | ✔ |
+| 19 | Tipo de cambio del BCCR para facturar en dólares | `ProveedorTipoCambioBCCR` (indicador 318), `Documento.facturarEnDolares()` | `leeElValorDeLaRespuestaJsonDelBCCR`, `laFacturaEnDolaresConvierteElTotalConElTipoDeCambio` | ✔ |
 | 20 | Caché del último valor y aviso si el BCCR no responde | `ServicioTipoCambio` (30 min en memoria + `tipo_cambio_cache.txt`) | `consultaAlBCCRYDentroDeLaVigenciaUsaElCache`, `siElBCCRNoRespondeUsaElUltimoValorYAvisa`, `siElBCCRNoRespondeYNoHayCacheSeAvisaAlUsuario`, `elCacheSobreviveAUnReinicioDeLaCaja` | ✔ |
 | 21 | Cierre correcto de sockets y flujos | try con recursos, `AutoCloseable`, gancho de cierre | `alCerrarElServidorSeCierranLasConexionesDeLasCajas`; `docs/AUDITORIA_RECURSOS.md` | ✔ |
 

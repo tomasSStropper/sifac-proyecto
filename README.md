@@ -15,7 +15,7 @@ el Servidor Central y una o varias cajas.
 - JDK 17 o más nuevo
 - NetBeans o Maven
 - Internet la primera vez, para que Maven baje JUnit
-- Para facturar en dólares: correo y token de suscripción del BCCR en `bccr.properties`
+- Para facturar en dólares: token del BCCR en `bccr.properties`, se genera en «Mi perfil» del sitio de indicadores
   (hay un ejemplo en `bccr.properties.ejemplo`; el archivo real no se sube al repositorio)
 
 ## Orden de arranque
