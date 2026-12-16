@@ -43,7 +43,7 @@ Se quitó `synchronized` de `Producto.descontar()` y se corrió la prueba 5 vece
 | # | Requisito | Implementación | Comprobación | Resultado |
 |---|---|---|---|---|
 | 10 | Corrección de la nota de crédito | `NotaCredito.calcularTotal()` = −(subtotal + impuesto) | `DocumentosTest`: −11.300 para subtotal 10.000 | ✔ |
-| 11 | Clientes contra el Servidor de Padrón por socket, sin tocar la lógica | `RepositorioClientesSocket` (clase nueva) y una línea en `Principal` | `RepositorioClientesSocketTest` (5 casos: consulta, caché, no existe, tiempo de espera, servidor apagado) | ✔ |
+| 11 | Clientes contra el Servidor de Padrón por socket, sin tocar la lógica | `RepositorioClientesSocket` (clase nueva) y una línea en `Principal` | `RepositorioClientesSocketTest` (7 casos: consulta, caché, no existe, tiempo de espera, servidor apagado, registro a mano con el Padrón apagado, cédula que ya existe) | ✔ |
 | 12 | Servidor Central con un hilo por caja | `ServidorCentral.atender()` crea un hilo `AtencionCaja` por conexión | `tresCajasALaVezSeAtiendenCadaUnaEnSuHiloSinRepetirConsecutivo`; bitácora con `atiende-caja-N` | ✔ |
 | 13 | Consecutivo asignado por el Central sin repetidos | `RegistroCentral.registrar()` synchronized | `variasCajasALaVezNoRepitenConsecutivoNiVendenDeMas` (8 hilos × 20 rondas) | ✔ |
 | 14 | Inventario central consistente y atómico por documento | Se valida todo el documento antes de descontar | `siUnaLineaNoAlcanzaNoSeTocaNingunProductoNiSeGastaConsecutivo`, `laNotaDeCreditoDevuelveInventarioYLaProformaNoLoToca` | ✔ |
