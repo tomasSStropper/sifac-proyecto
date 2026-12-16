@@ -3,7 +3,7 @@
 Proyecto programado de Programación III, ULatina.
 Carlos Tomás Tropper Azofeifa.
 
-El código de la Entrega 2 lo generó Claude (IA) a partir de mis indicaciones.
+
 
 SIFAC es un sistema para facturar en una ferretería. El cajero busca al cliente por cédula, arma la
 factura y al final del día saca el cierre de caja. En la primera entrega todo corría en un solo
